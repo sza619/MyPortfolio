@@ -40,6 +40,7 @@ export const path = {
 export const quotes = [
   { text: 'A doer who is hardworking, makes tech look prettier from the outside, a learner, rider, and trustworthy individual.', name: 'Akshay Ramesh', role: 'CEO, DocTrue Technologies' },
   { text: 'An amazing and energetic person to work with who is very well versed in Frontend development.', name: 'Shashanka Rao', role: 'Fullstack Dev, Wind Pioneers' },
+  { text: 'Zain took Zzeeh OS from an idea to the system our whole company runs on. He owns the problem until it is solved.', name: 'Zubair Abdul Waheed', role: 'CEO, Zzeeh Productions' },
 ];
 
 export const award = {
