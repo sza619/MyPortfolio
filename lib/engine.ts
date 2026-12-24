@@ -166,7 +166,10 @@ export class Stage {
     const K = C.pose; let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++;
     const A = K[i], Z = K[i + 1], k = smooth(seg(A[0], Z[0], p)), v = A.map((a, j) => mix(a, Z[j], k));
     let [, x, , s, rx, ry] = v; const [, , y, , , , rz, act, open] = v;
-    if (p === hold('award').at && at.award > 0) { const edge = Math.abs(A[1]) || Math.abs(Z[1]); x = mix(-edge, edge, smooth(seg(0.35, 1.3, at.award))); }
+    if (p === hold('award').at && at.third + at.award > 0) {
+      const edge = Math.abs(A[1]) || Math.abs(Z[1]), a = hold('third').len > 0;
+      x = edge * (a ? mix(-1, 1, smooth(seg(0.35, 1.5, at.third))) : -1); if (at.award > 0) x = mix(x, -x, smooth(seg(0.35, 1.3, at.award)));
+    }
     const quiet = p > 5.6 && p < 11 ? 0.25 : 1, idle = 1 - sg(0.2, 1.2) + sg(20.9, 21.5), arrive = out(I(0, 1.7));
     // in the words scene the slab points straight at the eye, so only its lit edge shows
     ry += Math.atan(x / C.eye) * 57.3 * sg(16.7, 17.05) * (1 - sg(20.1, 20.4));

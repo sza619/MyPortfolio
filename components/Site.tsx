@@ -78,7 +78,7 @@ export default function Site() {
         <Beam at={when(11.5, 11.9, 12.96, 13.2)} className="result website">{projects.website.line}</Beam>
         <Beam at={when(6.3, 6.6, 12.96, 13.2)} className="label">Illustrative interface</Beam>
 
-        {quotes.map((q, i) => <Beam as="figure" key={q.name} className="quote" at={i ? when(18.7, 19.05, 20.1) + ',' + during('award', 0.3) : when(16.93, 17.22, 18.5, 18.85)} words={i ? when(18.95, 19.85) : when(17.12, 18.15)}>
+        {quotes.map((q, i) => <Beam as="figure" key={q.name} className="quote" at={[when(16.93, 17.22, 18.5, 18.85), when(18.7, 19.05, 20.1) + ',' + during(quotes.length > 2 ? 'third' : 'award', 0.3), during('third', 0.22, 0.55, 1.75) + ',' + during('award', 0.3)][i]} words={[when(17.12, 18.15), when(18.95, 19.85), during('third', 0.45, 1.4)][i]}>
           <blockquote className="d q">{q.text.split(' ').map((w, j) => <span key={j}><b>{w}</b>{' '}</span>)}</blockquote>
           <figcaption><strong>{q.name}</strong><br />{q.role}</figcaption>
         </Beam>)}

@@ -28,12 +28,13 @@ npm run dev
 
 ## Contact form
 
-Every message goes to three places: email (EmailJS, from the browser), Firestore (`contactMessages`, the same collection as before) and a Telegram alert, both from `app/api/contact/route.ts`.
+Every message goes to three places from `app/api/contact/route.ts`: email (Resend), Firestore (`contactMessages`) and a Telegram alert. One arriving is enough for the visitor to see "sent".
 
-Telegram needs two environment variables in Vercel, then a redeploy. Never put the token in this repo.
+Set these in Vercel, then redeploy. Never put them in this repo.
 
 | Name | Value |
 | --- | --- |
+| `RESEND_API_KEY` | from resend.com, on the account that owns the inbox address |
 | `TELEGRAM_BOT_TOKEN` | from BotFather |
 | `TELEGRAM_CHAT_ID` | the chat that gets the alerts |
 

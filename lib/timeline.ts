@@ -1,12 +1,15 @@
+import { quotes } from './content';
+
 /**
  * The story runs from 0 to 22. At a few points it pauses while something else
  * plays: the photo wall and the award.
  * Those pauses are "holds". real() turns story time into scroll time.
  */
-export type HoldKey = 'moments' | 'award';
+export type HoldKey = 'moments' | 'third' | 'award';
 
 const list: { key: HoldKey; at: number; len: number }[] = [
   { key: 'moments', at: 10.6, len: 2.15 },
+  { key: 'third', at: 20.1, len: quotes.length > 2 ? 1.75 : 0 }, // opens when a third testimonial is added
   { key: 'award', at: 20.1, len: 1.5 },
 ];
 

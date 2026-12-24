@@ -1,8 +1,9 @@
 /*
- * Saves a message in the same Firestore collection as before and sends the Telegram alert.
- * The Firebase web key is public by design. The Telegram bot token is not:
- * set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Vercel, never in this repo.
+ * Emails a message through Resend, saves it in Firestore and sends a Telegram alert.
+ * The Firebase web key is public by design. The rest are secrets and live only in Vercel:
+ * RESEND_API_KEY, TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.
  */
+const INBOX = 'syed.zain4401@gmail.com';
 const PROJECT = 'project-leads-786';
 const KEY = 'AIzaSyARttl6EjON8-pAh_hbolO2GEM5ouTZkTA';
 const DOCS = `projects/${PROJECT}/databases/(default)/documents`;
@@ -16,6 +17,17 @@ async function save(lead: Lead) {
     body: JSON.stringify({ writes: [{ update: { name: `${DOCS}/contactMessages/${id}`, fields: { name: text(lead.name), email: text(lead.email), message: text(lead.message), source: text('portfolio') } }, updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] }),
   });
   if (!r.ok) throw new Error(`Firestore ${r.status}: ${(await r.text()).slice(0, 200)}`);
+}
+
+async function mail(lead: Lead) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) throw new Error('Resend is not set up');
+  // resend.dev may only write to the Resend account's own address, which is all this needs
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ from: 'Portfolio <onboarding@resend.dev>', to: [INBOX], reply_to: lead.email, subject: `Portfolio message from ${lead.name.replace(/\s+/g, ' ')}`, text: `${lead.message}\n\n${lead.name}\n${lead.email}` }),
+  });
+  if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
 
 async function alert(lead: Lead) {
@@ -33,8 +45,8 @@ export async function POST(req: Request) {
   const lead = { name: take('name', 100), email: take('email', 200), message: take('message', 4000) };
   if (take('website', 10)) return Response.json({ ok: true });
   if (!lead.name || !lead.message || !/^\S+@\S+\.\S+$/.test(lead.email)) return Response.json({ ok: false }, { status: 400 });
-  const [saved, told] = await Promise.allSettled([save(lead), alert(lead)]);
-  [saved, told].forEach((r) => { if (r.status === 'rejected') console.error(String(r.reason)); });
-  const ok = saved.status === 'fulfilled' || told.status === 'fulfilled';
-  return Response.json({ ok, saved: saved.status === 'fulfilled', alerted: told.status === 'fulfilled' }, { status: ok ? 200 : 502 });
+  const done = await Promise.allSettled([mail(lead), save(lead), alert(lead)]);
+  done.forEach((r) => { if (r.status === 'rejected') console.error(String(r.reason)); });
+  const [mailed, saved, alerted] = done.map((r) => r.status === 'fulfilled'), ok = mailed || saved || alerted;
+  return Response.json({ ok, mailed, saved, alerted }, { status: ok ? 200 : 502 });
 }
