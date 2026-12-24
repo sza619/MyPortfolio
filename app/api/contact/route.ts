@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+
 /*
  * Emails a message through Resend, saves it in Firestore and sends a Telegram alert.
  * The Firebase web key is public by design. The rest are secrets and live only in Vercel:
@@ -45,8 +47,15 @@ export async function POST(req: Request) {
   const lead = { name: take('name', 100), email: take('email', 200), message: take('message', 4000) };
   if (take('website', 10)) return Response.json({ ok: true });
   if (!lead.name || !lead.message || !/^\S+@\S+\.\S+$/.test(lead.email)) return Response.json({ ok: false }, { status: 400 });
-  const done = await Promise.allSettled([mail(lead), save(lead), alert(lead)]);
-  done.forEach((r) => { if (r.status === 'rejected') console.error(String(r.reason)); });
-  const [mailed, saved, alerted] = done.map((r) => r.status === 'fulfilled'), ok = mailed || saved || alerted;
-  return Response.json({ ok, mailed, saved, alerted }, { status: ok ? 200 : 502 });
+  const routes = [mail(lead), save(lead), alert(lead)], all = Promise.allSettled(routes);
+  const log = (r: PromiseSettledResult<void>) => { if (r.status === 'rejected') console.error(String(r.reason)); };
+  if (b?.check !== true) {
+    // Answer as soon as one route has the message. The others finish after the reply.
+    after(async () => { (await all).forEach(log); });
+    const ok = await Promise.any(routes).then(() => true, () => false);
+    return Response.json({ ok }, { status: ok ? 200 : 502 });
+  }
+  const done = await all; done.forEach(log);
+  const [mailed, saved, alerted] = done.map((r) => r.status === 'fulfilled');
+  return Response.json({ ok: mailed || saved || alerted, mailed, saved, alerted });
 }
