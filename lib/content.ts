@@ -43,12 +43,11 @@ export const steps = [
   ['Audit log', 'Every write recorded'],
 ];
 
-export const tests = ['1,200+', 'automated tests'];
+/** What it adds up to. `now` is the time left compared with before. */
 export const proof = [
-  ['~40%', 'faster dashboard loads'],
-  ['30%', 'faster UI development'],
-  ['500+', 'customers handled a month'],
-  ['E2E', 'every role, in a real browser'],
+  { n: '~40%', what: 'faster dashboard loads', now: 0.6 },
+  { n: '30%', what: 'faster UI development', now: 0.7 },
+  { n: '500+', what: 'customers every month' },
 ];
 
 export const path = {

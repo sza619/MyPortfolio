@@ -1,10 +1,14 @@
 // Drawings inside the project scenes. All SVG, all original. The slab's own faces are in lib/faces.ts.
 
-/** 1,200 dots, one for each test: faint ones, and lit ones behind a moving edge. */
+/** 500 dots, one for each customer: faint ones, and lit ones behind a moving edge. */
 export function Dots() {
-  const field = (cols: number, rows: number, c: string, id: string, fill: string) => <svg className={c} viewBox={`0 0 ${cols * 10} ${rows * 10}`} width="100%" height="100%" aria-hidden="true"><defs><pattern id={id} width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.3" fill={fill} /></pattern></defs><rect width="100%" height="100%" fill={`url(#${id})`} /></svg>;
-  const both = (id: string, fill: string) => <>{field(50, 24, 'only-wide', `${id}w`, fill)}{field(48, 25, 'only-tall', `${id}t`, fill)}</>;
-  return <div className="dots">{both('d', '#bdb5a6')}<div data-r="lit"><div data-r="dots">{both('l', '#f0400f')}</div></div></div>;
+  const field = (id: string, fill: string) => <svg viewBox="0 0 500 100" width="100%" height="100%" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><defs><pattern id={id} width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.500" fill={fill} /></pattern></defs><rect width="500" height="100" fill={`url(#${id})`} /></svg>;
+  return <div className="dots">{field('d', '#bdb5a6')}<div data-r="lit"><div data-r="dots">{field('l', '#f0400f')}</div></div></div>;
+}
+
+/** Time taken before, and now. The lower bar shrinks to `now`. */
+export function Bars({ now }: { now: number }) {
+  return <div className="bars"><i>Before</i><s /><i>Now</i><s className="now" data-now={now} /></div>;
 }
 
 // The same guest, with the vermilion hair, is in photos 0, 3 and 4.

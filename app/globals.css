@@ -74,9 +74,8 @@ ul, ol { list-style: none; }
 .step { display: flex; flex-direction: column; padding: 34px 34px 36px; border-radius: 20px; color: #161617; background: linear-gradient(#ece6da, #d8d1c3); box-shadow: inset 0 0 0 4px #161617, 0 14px 22px -8px rgba(40, 30, 20, .45); font-size: 34px; font-weight: 550; line-height: 1.22; }
 .step .hot { background: linear-gradient(100deg, #ff5a2c, #ff8a5e); box-shadow: inset 0 0 0 4px #161617; border-radius: inherit; }
 .step > :not(.hot) { position: relative; } .step svg { width: 62px; height: 62px; margin-bottom: auto; align-self: flex-end; } .step path { fill: none; stroke: #161617; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .step b { font-size: 54px; font-weight: 750; line-height: 1.1; margin-bottom: 10px; letter-spacing: -.02em; white-space: nowrap; }
-.proof { border-radius: 0; background: none; box-shadow: none; color: #161617; font-size: 34px; font-weight: 600; line-height: 1.2; } .proof b { display: block; white-space: nowrap; font-stretch: 50%; line-height: .9; }
-.count { font-size: 50px; } .count b { font-size: 250px; margin: 36px 0 26px; }
-.stat { border-top: 5px solid #161617; padding-top: 26px; } .stat b { font-size: 112px; margin-bottom: 18px; }
+.proof { border-radius: 0; background: none; box-shadow: none; color: #161617; font-size: 42px; font-weight: 650; line-height: 1.2; white-space: nowrap; } .proof b { display: block; font-size: 270px; font-stretch: 58%; line-height: .8; margin: 10px 0 4px; }
+.bars { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 14px 0; height: 100%; font-size: 30px; font-weight: 600; } .bars s { height: 100%; border-radius: 9px; background: #bdb5a6; } .bars .now { background: linear-gradient(#ff7a50, #f0400f); transform-origin: 0 0; }
 .dots, .dots div { position: absolute; inset: 0; } .dots > div { overflow: hidden; } .dots svg { position: absolute; inset: 0; }
 .only-tall { display: none !important; }
 
@@ -102,7 +101,7 @@ ul, ol { list-style: none; }
   .feed { flex-direction: column; gap: 4px; } .feed > div { flex: 1; min-height: 0; height: auto; margin: 0; } .feed li { height: 25px; line-height: 23px; }
   .photo { border-radius: 12px; }
   .step { padding: 16px 14px 18px; border-radius: 13px; font-size: 17.5px; box-shadow: inset 0 0 0 2.5px #161617, 0 14px 22px -8px rgba(40, 30, 20, .45); } .step .hot { box-shadow: inset 0 0 0 2.5px #161617; } .step svg { width: 34px; height: 34px; } .step b { font-size: 23px; margin-bottom: 5px; }
-  .proof { font-size: 17.5px; } .count { font-size: 25px; } .count b { font-size: calc(128px * var(--qs, 1)); margin: 0 0 4px; font-stretch: 58%; } .stat { border-top-width: 3px; padding-top: 14px; } .stat b { font-size: 60px; margin-bottom: 8px; }
+  .proof { font-size: 22px; } .proof b { font-size: calc(132px * var(--qs, 1)); margin: 2px 0 0; } .bars { grid-template-columns: 62px 1fr; gap: 8px 0; font-size: 16px; } .bars s { border-radius: 6px; }
   .visit { top: calc(var(--H) - 51px); font-size: 16px; } .visit .wi { text-align: right; } .visit svg { width: 14px; height: 14px; margin-left: 6px; }
   .menu { left: 193px; top: 10px; font-size: 16px; } .menu button { display: block; height: 48px; padding: 0 10px; border: 0; background: none; color: var(--bone); font: 600 16px var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .menu div { position: absolute; right: -119px; top: 54px; width: 230px; flex-direction: column; gap: 0; padding: 10px 8px; border-radius: 18px; background: linear-gradient(#37373a, #1e1e20); box-shadow: inset 0 1.5px 0 rgba(255, 250, 240, .5), inset 0 -5px 0 #0c0c0d, 0 24px 50px rgba(0, 0, 0, .7); font-size: 22px; opacity: 0; visibility: hidden; transform: translateY(-10px) scale(.96); transform-origin: 60% 0; transition: opacity .18s, transform .3s cubic-bezier(.2, 1.4, .4, 1), visibility 0s .2s; }
@@ -116,7 +115,7 @@ ul, ol { list-style: none; }
 .short .result { top: 582px; font-size: 38px; line-height: 1.28; } .short .visit { top: 790px; font-size: 38px; } .short .visit .tl { min-height: 84px; }
 .short .row { font-size: 32px; } .short .st { width: 220px; height: 44px; } .short .st em { line-height: 44px; }
 .short .pane { font-size: 29px; } .short .in { padding-top: 12px; gap: 8px; } .short .feed li { height: 44px; line-height: 40px; }
-.short .step b { font-size: 60px; } .short .step span { font-size: 44px; } .short .step { padding: 28px 26px; } .short .step svg { width: 76px; height: 76px; } .short .count { font-size: 62px; } .short .stat { font-size: 40px; padding-top: 16px; line-height: 1.12; } .short .stat b { font-size: 100px; margin-bottom: 10px; }
+.short .step b { font-size: 60px; } .short .step span { font-size: 44px; } .short .step { padding: 28px 26px; } .short .step svg { width: 76px; height: 76px; } .short .proof { font-size: 50px; } .short .proof b { font-size: 238px; margin: 6px 0 0; } .short .bars { font-size: 42px; grid-template-columns: 160px 1fr; }
 .short .quote figcaption { font-size: 38px; margin-top: 26px; } .short .award ul { font-size: 38px; margin-top: 30px; } .short .links { font-size: 32px; top: 806px; }
 
 /* ---------- contact ---------- */

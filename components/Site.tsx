@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { award, layers, links, path, projects, proof, quotes, site, steps, tests } from '@/lib/content';
+import { award, layers, links, path, projects, proof, quotes, site, steps } from '@/lib/content';
 import { during, when } from '@/lib/timeline';
-import { Dots, Photo } from './Art';
+import { Bars, Dots, Photo } from './Art';
 import Contact from './Contact';
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -51,9 +51,7 @@ function Pieces() {
 
       {steps.map(([name, what], i) => <K c="step" key={name}><Hot /><Arrow i={i} /><b>{name}</b><span>{what}</span></K>)}
 
-      <K c="proof count"><b className="d">{tests[0]}</b><span>{tests[1]}</span></K>
-      <K c="proof"><Dots /></K>
-      {proof.map(([n, what]) => <K c="proof stat" key={n}><b className="d">{n}</b><span>{what}</span></K>)}
+      {proof.flatMap(({ n, what, now }) => [<K c="proof" key={n}><b className="d">{n}</b><span>{what}</span></K>, <K c="proof" key={what}>{now ? <Bars now={now} /> : <Dots />}</K>])}
     </div>;
 }
 

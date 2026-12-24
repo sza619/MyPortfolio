@@ -40,7 +40,7 @@ export class Stage {
   private seen = new WeakMap<Element, Seen>();
   private pieces: Piece[][] = [];
   private wipes: Wipe[] = [];
-  private units: El[] = [];
+  private units: El[] = []; private bars: El[] = [];
   private links: HTMLAnchorElement[] = []; private here = '';
   private unit = 1; private size = 1; private bleed = 0; private screen = '';
   private cur = 0; private vel = 0; private lx = 0; private ly = 0; private tx = 0; private ty = 0; private glow: number | null = null; private lift = 0; private low = 0; private slow = 0; private top = 0; private side = 0;
@@ -105,7 +105,7 @@ export class Stage {
       n, k: n.dataset.w!.split(',').map(Number), i: n.querySelector<El>('.wi')!, r: n.querySelector<El>('.wl.r')!, l: n.querySelector<El>('.wl.l')!,
       sk: this.all(n, '.sk span'), q: n.dataset.q ? n.dataset.q.split(',').map(Number) : null, b: this.all(n, '.q b'),
     }));
-    this.units = this.all(R.bricks, '.iu');
+    this.units = this.all(R.bricks, '.iu'); this.bars = this.all(R.bricks, '.now');
   }
 
   /** Pick the phone or landscape design and scale it to the screen. */
@@ -323,7 +323,10 @@ export class Stage {
       this.move(R.pay, `translate3d(${(smooth(sg(9.98, 10.16)) * 100).toFixed(1)}%,0,0)`);
       this.move(R.feed, `translate3d(0,${((back(sg(10.16, 10.36)) - 1) * 25).toFixed(1)}%,0)`);
     }
-    // one dot for each test, lit by a passing edge
-    if (p > 11.8 && p < 13.75) { const w = C.proof[1][2], x = ((smooth(seg(0.05, 0.6, b2)) - 1) * w).toFixed(1); this.move(R.lit, `translate3d(${x}px,0,0)`); this.move(R.dots, `translate3d(${-x}px,0,0)`); }
+    // the bars shrink one after the other, then 500 customers light up behind a passing edge
+    if (p > 11.8 && p < 13.75) {
+      this.bars.forEach((n, j) => this.move(n, `scaleX(${mix(1, Number(n.dataset.now), inOut(seg(0.05 + j * 0.15, 0.4 + j * 0.15, b2))).toFixed(4)})`));
+      const w = C.proof[5][2], x = ((smooth(seg(0.35, 0.85, b2)) - 1) * w).toFixed(1); this.move(R.lit, `translate3d(${x}px,0,0)`); this.move(R.dots, `translate3d(${-x}px,0,0)`);
+    }
   }
 }
