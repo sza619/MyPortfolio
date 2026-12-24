@@ -37,6 +37,8 @@ Telegram needs two environment variables in Vercel, then a redeploy. Never put t
 | `TELEGRAM_BOT_TOKEN` | from BotFather |
 | `TELEGRAM_CHAT_ID` | the chat that gets the alerts |
 
+To see which of the three worked, open the site with `?check` in the address (`/?check#contact`) and send yourself a message.
+
 ## How it works
 
 - Native scroll, never hijacked. Scroll position sets the time, and one `requestAnimationFrame` loop follows it with light smoothing. The loop sleeps when nothing moves or the tab is hidden.
