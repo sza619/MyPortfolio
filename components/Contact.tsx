@@ -7,7 +7,7 @@ const MAIL = { service_id: 'service_q94h7z8', template_id: 'template_y97jscz', u
 
 async function mail(f: Record<string, string>) {
   const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...MAIL, template_params: { from_name: f.name, from_email: f.email, to_email: 'syed.zain4401@gmail.com', message: f.message } }) });
-  if (!r.ok) throw new Error('mail');
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 140)}`);
 }
 async function store(f: Record<string, string>): Promise<{ saved?: boolean; alerted?: boolean }> {
   const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) });
@@ -29,7 +29,7 @@ export default function Contact() {
     const done = await Promise.allSettled([mail(f), store(f)]);
     if (location.search.includes('check')) {
       const [m, s] = done, d = (s.status === 'fulfilled' ? s.value : s.reason) as { saved?: boolean; alerted?: boolean } | undefined, say = (ok?: boolean) => (ok ? 'delivered' : 'failed');
-      setReport(`Email ${say(m.status === 'fulfilled')}. Firebase ${say(d?.saved)}. Telegram ${say(d?.alerted)}.`);
+      setReport(`Email ${m.status === 'fulfilled' ? 'delivered' : `failed (${m.reason instanceof Error ? m.reason.message : 'unknown'})`}. Firebase ${say(d?.saved)}. Telegram ${say(d?.alerted)}.`);
     }
     if (done.some((d) => d.status === 'fulfilled')) { form.reset(); set('sent'); } else set('failed');
   }
