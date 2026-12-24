@@ -26,6 +26,9 @@ npm run dev
 | What is drawn on the slab | `lib/faces.ts` |
 | The thank you scene | `lib/thanks.ts` |
 | Drawings in the projects | `components/Art.tsx` |
+| Search and share details | `app/layout.tsx`, `app/sitemap.ts`, `app/robots.ts` |
+| Tab icon | `app/icon.svg` (also saved as `favicon.ico`, `apple-icon.png` and `public/icon-*.png`) |
+| Link preview picture | `app/opengraph-image.jpg` and `app/twitter-image.jpg` |
 
 ## Contact form
 

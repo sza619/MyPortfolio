@@ -37,14 +37,14 @@ export function text(c: Ctx, t: string, size: number, weight: number, x: number,
 }
 
 function stop(c: Ctx, C: Layout, k: keyof typeof path, y: number) {
-  const s = path[k];
+  const s = path[k], n = C.type;
   if (C.portrait) {
     y = text(c, s.role, 24, 700, 24, y, 350, bone(), 1.3);
     y = text(c, s.dates, 18, 600, 24, y - 3, 350, HOT, 1.7);
     text(c, s.line, 19, 450, 24, y, 342, bone(0.86));
   } else {
-    text(c, s.role, 42, 700, 58, y, 700, bone()); const w = Math.max(430, c.measureText(s.role).width);
-    text(c, s.dates, 28, 600, 58, y + 46, 700, HOT); text(c, s.line, 32, 450, 58 + w + 70, y, 700, bone(0.86));
+    text(c, s.role, 42 * n, 700, 58, y, 1000, bone()); const w = Math.max(430, c.measureText(s.role).width), x = 58 + w + 70;
+    text(c, s.dates, 28 * n, 600, 58, y + 46 * n, 700, HOT); text(c, s.line, 32 * n, 450, x, y, Math.min(700, 1390 - x), bone(0.86));
   }
 }
 
@@ -90,9 +90,9 @@ const FACES: Record<FaceName, (c: Ctx, C: Layout) => void> = {
       word(c, 'SYED', 'ultra-condensed', [22, 108, 346, h]); word(c, 'ZAIN', 'ultra-condensed', [22, 124 + h, 346, h]);
       text(c, site.job, 20, 450, 24, H - 160, 350, bone(0.82)); text(c, site.company, 20, 650, 24, H - 132, 350, bone()); text(c, site.seeking, 20, 650, 24, H - 90, 350, HOT);
     } else {
-      text(c, site.role, 38, 600, 56, 74, 700, bone()); text(c, site.seeking, 34, 600, 1384, 74, 800, HOT, 1.35, 'right');
+      const n = C.type; text(c, site.role, 38 * n, 600, 56, 74, 700, bone()); text(c, site.seeking, 34 * n, 600, 1384, 74, 800, HOT, 1.35, 'right');
       word(c, 'SYED', 'normal', [54, 118, 1332, 318]); word(c, 'ZAIN', 'semi-expanded', [54, 456, 1332, 318]);
-      text(c, site.job, 32, 450, 56, 840, 700, bone(0.82)); const w = c.measureText(site.job).width; text(c, site.company, 32, 650, 56 + w + 24, 840, 700, bone());
+      text(c, site.job, 32 * n, 450, 56, 840, 900, bone(0.82)); const w = c.measureText(site.job).width; text(c, site.company, 32 * n, 650, 56 + w + 24, 840, 700, bone());
     }
   },
   percoyo(c, C) { if (C.portrait) { word(c, 'PERCOYO', 'ultra-condensed', [24, 40, 342, C.H - 250], true); stop(c, C, 'percoyo', C.H - 168); } else { word(c, 'PERCOYO', 'ultra-condensed', [54, 58, 1332, 560]); stop(c, C, 'percoyo', 735); } },

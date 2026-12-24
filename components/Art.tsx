@@ -1,8 +1,10 @@
 // Drawings inside the project scenes. All SVG, all original. The slab's own faces are in lib/faces.ts.
-const INK = '#161617';
 
-export function Hills() {
-  return <svg viewBox="0 0 680 480" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ display: 'block' }}><rect width="680" height="480" fill="#ff4a1c" /><circle cx="452" cy="230" r="164" fill="#ffd9c6" /><path d="M0 480V300L170 130L330 320L440 230L680 430V480Z" fill={INK} /><path d="M170 130L234 206L192 238L156 208L112 246L74 226Z" fill="#fff7ec" /></svg>;
+/** 1,200 dots, one for each test: faint ones, and lit ones behind a moving edge. */
+export function Dots() {
+  const field = (cols: number, rows: number, c: string, id: string, fill: string) => <svg className={c} viewBox={`0 0 ${cols * 10} ${rows * 10}`} width="100%" height="100%" aria-hidden="true"><defs><pattern id={id} width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.3" fill={fill} /></pattern></defs><rect width="100%" height="100%" fill={`url(#${id})`} /></svg>;
+  const both = (id: string, fill: string) => <>{field(50, 24, 'only-wide', `${id}w`, fill)}{field(48, 25, 'only-tall', `${id}t`, fill)}</>;
+  return <div className="dots">{both('d', '#bdb5a6')}<div data-r="lit"><div data-r="dots">{both('l', '#f0400f')}</div></div></div>;
 }
 
 // The same guest, with the vermilion hair, is in photos 0, 3 and 4.

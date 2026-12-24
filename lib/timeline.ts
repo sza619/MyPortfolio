@@ -2,13 +2,15 @@ import { quotes } from './content';
 
 /**
  * The story runs from 0 to 22. At a few points it pauses while something else
- * plays: the photo wall and the award.
+ * plays: the photo wall, a request running through Zzeeh OS, its tests, and the award.
  * Those pauses are "holds". real() turns story time into scroll time.
  */
-export type HoldKey = 'moments' | 'third' | 'award';
+export type HoldKey = 'moments' | 'build' | 'proof' | 'third' | 'award';
 
 const list: { key: HoldKey; at: number; len: number }[] = [
   { key: 'moments', at: 10.6, len: 2.15 },
+  { key: 'build', at: 11.84, len: 1 },
+  { key: 'proof', at: 12.64, len: 0.9 },
   { key: 'third', at: 20.1, len: quotes.length > 2 ? 1.75 : 0 }, // opens when a third testimonial is added
   { key: 'award', at: 20.1, len: 1.5 },
 ];
@@ -23,7 +25,7 @@ export const holds = list.map((h) => {
 export const STORY_END = 22;
 export const END = STORY_END + sum;
 /** Viewport heights of scrolling for one unit of time. */
-export const PACE = 0.8;
+export const PACE = 0.76;
 
 export const real = (story: number) => story + holds.reduce((a, h) => (h.at < story ? a + h.len : a), 0);
 export const hold = (key: HoldKey) => holds.find((h) => h.key === key)!;
@@ -42,3 +44,6 @@ export function clock(p: number) {
 /** Four moments for a piece of type: starts in, is in, starts out, is out. */
 export const when = (...t: number[]) => t.map((x) => real(x).toFixed(3)).join(',');
 export const during = (key: HoldKey, ...t: number[]) => t.map((x) => (hold(key).start + x).toFixed(3)).join(',');
+
+/** Where the menu lands, in scroll time. */
+export const stops = { work: real(7.05), experience: real(14.15) };

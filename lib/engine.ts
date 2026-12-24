@@ -1,6 +1,6 @@
 import { landscape, portrait, type Layout, type Rect } from './layout';
 import { Slab, mat, type PlateState, type Scene } from './slab';
-import { END, PACE, clock, hold, holds, real } from './timeline';
+import { END, PACE, clock, hold, holds, real, stops } from './timeline';
 
 /*
  * One loop, one timeline. Scroll sets the time, a light smoothing follows it,
@@ -41,6 +41,7 @@ export class Stage {
   private pieces: Piece[][] = [];
   private wipes: Wipe[] = [];
   private units: El[] = [];
+  private links: HTMLAnchorElement[] = []; private here = '';
   private unit = 1; private size = 1; private bleed = 0; private screen = '';
   private cur = 0; private vel = 0; private lx = 0; private ly = 0; private tx = 0; private ty = 0; private glow: number | null = null; private lift = 0; private low = 0; private slow = 0; private top = 0; private side = 0;
   private raf = 0; private last = 0; private t0: number | null = null; private ready = false; private still: number | null = null;
@@ -59,6 +60,7 @@ export class Stage {
     document.body.append(this.probe);
     this.collect();
     this.fit();
+    this.jump(location.hash);
     this.cur = this.goal();
 
     const on = { passive: true, signal: this.stop.signal } as const;
@@ -68,6 +70,11 @@ export class Stage {
     addEventListener('touchmove', (e) => this.point(e.touches[0].clientX, e.touches[0].clientY), on);
     document.addEventListener('visibilitychange', this.wake, on);
     this.calm.addEventListener('change', () => { this.still = null; this.wake(); }, on);
+    this.links = this.all(root, '[data-to]') as HTMLAnchorElement[];
+    this.links.forEach((n) => n.addEventListener('click', (e) => { if (this.jump(n.hash)) { e.preventDefault(); history.replaceState(null, '', n.hash); } this.menu(false); }, { signal: this.stop.signal }));
+    this.R.mb.addEventListener('click', () => this.menu(this.R.mb.getAttribute('aria-expanded') !== 'true'), { signal: this.stop.signal });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.R.mb.getAttribute('aria-expanded') === 'true') { this.menu(false); this.R.mb.focus(); } }, { signal: this.stop.signal });
+    document.addEventListener('pointerdown', (e) => { if (!this.R.menu.contains(e.target as Node)) this.menu(false); }, on);
     this.R.bc.addEventListener('click', () => document.getElementById('contact')?.scrollIntoView(), on);
 
     const go = () => { if (!this.ready) { this.ready = true; this.wake(); } };
@@ -76,6 +83,15 @@ export class Stage {
   }
 
   destroy() { cancelAnimationFrame(this.raf); clearTimeout(this.timer); this.stop.abort(); this.probe.remove(); this.ready = false; }
+
+  /** Go straight to a part of the story. */
+  private jump(hash: string) {
+    const at = stops[hash.slice(1) as keyof typeof stops];
+    if (at !== undefined) { scrollTo({ top: at * this.unit, behavior: 'instant' }); return true; }
+    if (hash !== '#contact') return false;
+    document.getElementById('contact')?.scrollIntoView(); return true;
+  }
+  private menu(open: boolean) { this.R.mb.setAttribute('aria-expanded', String(open)); this.R.menu.classList.toggle('open', open); }
 
   private all(n: ParentNode, s: string) { return [...n.querySelectorAll<El>(s)]; }
 
@@ -99,16 +115,18 @@ export class Stage {
     const time = this.screen ? scrollY / this.unit : null;
     this.screen = key;
     const tall = this.tall.matches, H = tall ? Math.min(900, Math.max(690, (vh / vw) * 390)) : 900;
-    const C = this.C = tall ? portrait(H) : landscape(), s = Math.min(vw / C.W, vh / H), R = this.R;
+    const short = !tall && Math.min(vw / 1440, vh / 900) < 0.55; // a phone held sideways
+    const C = this.C = tall ? portrait(H) : landscape(short), s = Math.min(vw / C.W, vh / H), R = this.R;
+    R.fit.classList.toggle('short', short);
     this.unit = PACE * vh; this.bleed = Math.max(0, (vw / s - C.W) / 2);
     R.track.style.height = `calc(${(END + 0.35) * PACE * vh}px + 100lvh)`;
     const css = R.fit.style; this.side = (vw - C.W * s) / 2; this.top = (vh - H * s) / 2; this.size = s;
     this.slab!.size(R.stage.clientWidth, R.stage.clientHeight); this.slab!.layout(C, s);
     css.setProperty('--H', `${H}px`); css.setProperty('--bx', `${this.bleed}px`);
     css.setProperty('--qs', String(Math.min(1, H / 800)));
-    const nat = [null, C.dash, C.photos, C.wire, C.site];
+    const nat = [null, C.dash, C.photos, C.steps, C.proof];
     this.pieces.forEach((row, i) => row.forEach((p, j) => { const r = nat[j]?.[i] ?? [0, 0, C.rows.w, C.rows.h]; p.w = r[2]; p.h = r[3]; p.n.style.width = `${p.w}px`; p.n.style.height = `${p.h}px`; }));
-    [R.br, R.bc, R.be].forEach((n) => { n.style.width = `${C.button[0]}px`; n.style.height = `${C.button[1]}px`; n.style.fontSize = `${C.button[2]}px`; });
+    [R.br, R.bc, R.be].forEach((n) => { n.style.width = `${C.button[0]}px`; n.style.height = `${C.button[1]}px`; n.style.fontSize = `${C.button[2] * C.type}px`; });
     this.still = null;
     if (time !== null) scrollTo(0, time * this.unit);
   }
@@ -229,7 +247,7 @@ export class Stage {
     };
     this.slab!.draw(scene);
 
-    this.assemble(p, at.moments);
+    this.assemble(p, at.moments, at.build, at.proof);
 
     // type opened and closed by the light
     const run = W + 2 * this.bleed + 180;
@@ -241,6 +259,11 @@ export class Stage {
       if (w.q) { const e = seg(w.q[0], w.q[1], now) * (w.b.length + 1.5); w.b.forEach((n, j) => this.fade(n, 0.13 + 0.87 * clamp((e - j) / 1.5))); }
     });
 
+    // the menu: always there on wide screens, on phones it arrives once the name has been read
+    const nav = C.portrait ? sg(0.6, 0.95) : I(1.2, 1.7); this.show(R.menu, nav > 0); this.fade(R.menu, nav);
+    const here = p < 5.6 ? '' : p < 13.4 ? '#work' : p < 16.8 ? '#experience' : '';
+    if (here !== this.here) { this.here = here; this.links.forEach((n) => (n.hash === here ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current'))); }
+
     // Resume never leaves the screen
     const bi = out(I(1.05, 1.65)), dock = inOut(sg(0.35, 0.95)), home = inOut(sg(21.1, 21.6)), [ra, rb, rc] = C.resume, pick = (j: number) => mix(mix(ra[j], rb[j], dock), rc[j], home);
     this.show(R.br, bi > 0); this.move(R.br, `translate3d(${pick(0).toFixed(1)}px,${(pick(1) + (1 - bi) * 130).toFixed(1)}px,0) scale(${pick(2).toFixed(3)})`);
@@ -248,8 +271,8 @@ export class Stage {
     this.show(R.be, p > 21.12); this.move(R.be, `translate3d(${C.email[0]}px,${(C.email[1] + (1 - back(sg(21.12, 21.65))) * 130).toFixed(1)}px,0)`);
   }
 
-  /** Six pieces that are the queue, then the dashboard, the photos, a wireframe and the website. */
-  private assemble(p: number, m: number) {
+  /** Six pieces that are the queue, then the dashboard, the photos, the path of a request and what it adds up to. */
+  private assemble(p: number, m: number, b1: number, b2: number) {
     const { C, R } = this, { W, H, depth: T } = C, q = C.rows, sg = (a: number, b: number) => seg(a, b, p), live = p > 4.4 && p < 13.75;
     this.show(R.bricks, live);
     // each set is painted, all but invisible, before its scene needs it
@@ -263,7 +286,7 @@ export class Stage {
         const u = Math.sin(Math.PI * sg(a, b)); if (far) { lift += u * 190; sway += u; } else lift -= u * 4;
       });
       const row: Rect = [q.x, q.y + slot * (q.h + q.gap), q.w, q.h], mine = MATCH.includes(i);
-      const enter = out(sg(5.68 + i * 0.055, 6.36 + i * 0.055)), toDash = inOut(sg(8.68 + i * 0.05, 9.2 + i * 0.05)), toPhoto = inOut(seg(0.04 + i * 0.05, 0.6 + i * 0.05, m)), leave = inOut(sg(10.66 + (5 - i) * 0.02, 11.05 + (5 - i) * 0.02)), drop = out(sg(11.16 + i * 0.07, 11.46 + i * 0.07)), toSite = inOut(sg(11.86 + i * 0.06, 12.32 + i * 0.06));
+      const enter = out(sg(5.68 + i * 0.055, 6.36 + i * 0.055)), toDash = inOut(sg(8.68 + i * 0.05, 9.2 + i * 0.05)), toPhoto = inOut(seg(0.04 + i * 0.05, 0.6 + i * 0.05, m)), leave = inOut(sg(10.66 + (5 - i) * 0.02, 11.05 + (5 - i) * 0.02)), drop = out(sg(11.16 + i * 0.07, 11.46 + i * 0.07)), toProof = inOut(sg(11.86 + i * 0.06, 12.32 + i * 0.06));
       const found = smooth(seg(1.0 + i * 0.07, 1.25 + i * 0.07, m)), near = mine ? smooth(seg(1.45, 1.8, m)) : 0;
       let st: number[], r: Rect, z = 6, rx = 0, ry = 0, o = 1, x = 0;
       if (p < 8.68 + i * 0.05) { st = [1, 0, 0, 0, 0]; r = row; z += lift + (1 - enter) * 950; rx = (1 - enter) * -52; ry = sway * -9; x = sway * W * 0.015 + (1 - enter) * (i % 2 ? 1 : -1) * W * 0.18; o = clamp(enter * 3); }
@@ -272,17 +295,18 @@ export class Stage {
         const u = Math.sin(Math.PI * (toPhoto > 0 ? toPhoto : toDash)); z += u * (200 + ((i * 97) % 160)) + near * 46; ry = u * (i % 2 ? 26 : -26); rx = u * ((i % 3) - 1) * 22;
         st = toPhoto > 0 ? [0, 1 - seg(0.3, 0.55, toPhoto), seg(0.3, 0.62, toPhoto), 0, 0] : [1 - seg(0.62, 0.72, toDash), seg(0.28, 0.62, toDash), 0, 0, 0];
       } else if (p < 11.12) { r = C.photos[i]; const e = Math.pow(leave, 2); z += e * 1050 + near * 46; rx = e * (i % 2 ? 40 : -34); ry = e * ((i % 3) - 1) * 40; x = e * (r[0] + r[2] / 2 - W / 2) * 1.3; o = 1 - seg(0.55, 0.95, leave); st = [0, 0, 1, 0, 0]; }
-      else if (p < 11.86 + i * 0.06) { r = C.wire[i]; z += (1 - drop) * 420; ry = (1 - drop) * 30; o = clamp(drop * 2.5); st = [0, 0, 0, 1, 0]; }
-      else { r = blend(C.wire[i], C.site[i], toSite); const u = Math.sin(Math.PI * toSite); z += u * (90 + i * 26); ry = u * (i % 2 ? 14 : -14); st = [0, 0, 0, 1 - seg(0.25, 0.5, toSite), seg(0.38, 0.62, toSite)]; }
+      else if (p < 11.86 + i * 0.06) { r = C.steps[i]; z += (1 - drop) * 420; ry = (1 - drop) * 30; o = clamp(drop * 2.5); st = [0, 0, 0, 1, 0]; }
+      else { r = blend(C.steps[i], C.proof[i], toProof); const u = Math.sin(Math.PI * toProof); z += u * (90 + i * 26); ry = u * (i % 2 ? 14 : -14); st = [0, 0, 0, 1 - seg(0.25, 0.5, toProof), seg(0.38, 0.62, toProof)]; }
       els.forEach((e, j) => {
         const on = st[j] > 0 && o > 0, soon = !on && warm[j] && st.indexOf(1) < j && (p - [4.4, 7.5, 9.3, 10.6, 10.9][j]) * 12 + (j === 3 ? (m - 1.2) * 12 : 0) > i;
         this.show(e.n, on || soon); if (!on && !soon) return;
-        if (soon) { const q0 = [row, C.dash[i], C.photos[i], C.wire[i], C.site[i]][j]; this.fade(e.n, 0.005); this.move(e.n, `translate3d(${q0[0].toFixed(1)}px,${q0[1].toFixed(1)}px,${T / 2 + 1}px)`); return; }
+        if (soon) { const q0 = [row, C.dash[i], C.photos[i], C.steps[i], C.proof[i]][j]; this.fade(e.n, 0.005); this.move(e.n, `translate3d(${q0[0].toFixed(1)}px,${q0[1].toFixed(1)}px,${T / 2 + 1}px)`); return; }
         const dull = j === 0 ? 1 - 0.55 * (i === 2 ? sg(7.6, 7.8) : i === 0 ? sg(8.2, 8.4) : 0) : j === 2 && !mine ? 1 - found * 0.78 : 1;
         this.fade(e.n, st[j] * o * dull);
         this.move(e.n, `translate3d(${(r[0] + r[2] / 2 - e.w / 2 + x).toFixed(2)}px,${(r[1] + r[3] / 2 - e.h / 2).toFixed(2)}px,${(T / 2 + z + j * 1.5).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${(r[2] / e.w).toFixed(4)},${(r[3] / e.h).toFixed(4)})`);
       });
-      const [a, b, c] = els;
+      const [a, b, c, st3] = els;
+      if (p > 11 && p < 12.7) { const d = b1 - 0.1 - i * 0.13; this.fade(st3.hot!, d < -0.06 ? 0 : d < 0 ? 1 + d / 0.06 : i === 5 ? 1 : Math.exp(-d * 5)); }
       if (p < 9.6) {
         a.em.forEach((e, j) => { const f = FLIPS[i], inn = j ? sg(f[j - 1], f[j - 1] + 0.1) : 1, off = f[j] !== undefined ? sg(f[j], f[j] + 0.1) : 0; this.fade(e, inn * (1 - off)); this.move(e, `translate3d(0,${((1 - inn) * 100 - off * 100).toFixed(1)}%,0)`); });
         this.fade(a.hot!, i === 0 ? 1 - sg(8.16, 8.26) : i === 3 ? sg(8.4, 8.52) : 0);
@@ -299,7 +323,7 @@ export class Stage {
       this.move(R.pay, `translate3d(${(smooth(sg(9.98, 10.16)) * 100).toFixed(1)}%,0,0)`);
       this.move(R.feed, `translate3d(0,${((back(sg(10.16, 10.36)) - 1) * 25).toFixed(1)}%,0)`);
     }
-    const e = back(sg(12.45, 12.95)) * (1 - Math.pow(sg(13.02, 13.35), 2)); this.show(R.phone, live && !C.portrait && p > 12.45 && p < 13.35);
-    this.move(R.phone, `translate3d(1010px,${(300 + (1 - e) * 900).toFixed(1)}px,${(60 + e * 260).toFixed(1)}px) rotateY(${((1 - e) * -50).toFixed(1)}deg) rotateZ(${((1 - e) * 16).toFixed(1)}deg)`);
+    // one dot for each test, lit by a passing edge
+    if (p > 11.8 && p < 13.75) { const w = C.proof[1][2], x = ((smooth(seg(0.05, 0.6, b2)) - 1) * w).toFixed(1); this.move(R.lit, `translate3d(${x}px,0,0)`); this.move(R.dots, `translate3d(${-x}px,0,0)`); }
   }
 }
