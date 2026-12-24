@@ -2,7 +2,7 @@
 
 A scroll-driven portfolio. One slab stays on screen from the first second to the last: it splits into interface, logic, API and data, becomes the projects, turns through the work history and locks back together.
 
-Next.js, TypeScript and plain CSS 3D. No animation library, no WebGL.
+Next.js, TypeScript and one small hand-written WebGL2 canvas. No 3D or animation library.
 
 ## Run it
 
@@ -22,27 +22,24 @@ npm run dev
 | When things happen | `lib/timeline.ts` |
 | Where the slab sits on phones and desktops | `lib/layout.ts` |
 | The motion itself | `lib/engine.ts` |
-| Drawings | `components/Art.tsx` |
+| The slab's material and light | `lib/slab.ts` |
+| What is drawn on the slab | `lib/faces.ts` |
+| Drawings in the projects | `components/Art.tsx` |
 
-## Add real screenshots
+## Contact form
 
-Each project has a slot. While it is empty the drawn interface plays alone. When you fill it, an extra beat opens and the light wipes the real screen in.
+Every message goes to three places: email (EmailJS, from the browser), Firestore (`contactMessages`, the same collection as before) and a Telegram alert, both from `app/api/contact/route.ts`.
 
-1. Put two images per project in `public/shots`:
-   - phone, 740 x 1100 px, for example `queue-phone.png`
-   - desktop, 1592 x 1452 px, for example `queue-desktop.png`
-   - for `website` only, the image fills the page itself: phone 780 x 1600 px, desktop 1440 x 900 px
-2. Fill in the entry in `lib/content.ts`:
+Telegram needs two environment variables in Vercel, then a redeploy. Never put the token in this repo.
 
-```ts
-queue: { phone: '/shots/queue-phone.png', desktop: '/shots/queue-desktop.png', alt: 'DocTrue patient queue' },
-```
-
-Images are cropped from the top. Use demo data only: no patient, client or payment details.
+| Name | Value |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN` | from BotFather |
+| `TELEGRAM_CHAT_ID` | the chat that gets the alerts |
 
 ## How it works
 
 - Native scroll, never hijacked. Scroll position sets the time, and one `requestAnimationFrame` loop follows it with light smoothing. The loop sleeps when nothing moves or the tab is hidden.
-- Only `transform` and `opacity` change per frame.
+- The slab is one canvas. Page elements on top only change `transform` and `opacity`, and each scene is painted before it is needed. If a phone falls behind, the canvas resolution drops a little instead of the frame rate.
 - Phones get a layout 390 wide whose height follows the screen. Landscape screens get a 1440 x 900 layout scaled to fit.
 - With reduced motion on, scrolling steps between composed stills.

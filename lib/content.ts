@@ -1,7 +1,5 @@
 // Every word, link and image on the site lives here.
 
-export type Shot = { phone: string; desktop: string; alt: string } | null;
-
 export const site = {
   name: 'Syed Zain',
   title: 'Syed Zain, Full Stack Developer',
@@ -9,6 +7,7 @@ export const site = {
   role: 'Full stack developer',
   job: 'Software Engineer, Full Stack',
   company: 'Zzeeh Productions',
+  seeking: 'Actively seeking SDE-2 roles',
 };
 
 export const links = {
@@ -18,25 +17,11 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/sza619',
 };
 
-/**
- * Real screenshots. While one is null the drawn interface plays on its own.
- * Add both images to public/shots and fill in the entry, and an extra beat
- * opens at the end of that scene where the light wipes the real screen in.
- *
- *   queue: { phone: '/shots/queue-phone.png', desktop: '/shots/queue-desktop.png', alt: 'DocTrue patient queue' },
- */
-export const shots: Record<'queue' | 'os' | 'moments' | 'website', Shot> = {
-  queue: null,
-  os: null,
-  moments: null,
-  website: null,
-};
-
 export const layers = [
   { name: 'Interface', skills: ['React', 'Next.js', 'Tailwind CSS'] },
   { name: 'Logic', skills: ['TypeScript', 'Node.js', 'Express'] },
   { name: 'API', skills: ['REST', 'RBAC', 'Real-time'] },
-  { name: 'Data', skills: ['PostgreSQL', 'Firestore', 'AWS S3'] },
+  { name: 'Data', skills: ['PostgreSQL', 'AWS EC2', 'S3', 'Firebase'] },
 ];
 
 export const projects = {
@@ -64,4 +49,10 @@ export const award = {
     ['Best Game Sound, Global Gameathon', '2022'],
     ['BE Computer Science, KS Institute of Technology', '2019 to 2023'],
   ],
+};
+
+export const contact = {
+  title: 'Got a role in mind?',
+  line: 'I’m actively seeking SDE-2 roles in product companies. Leave a message and it reaches me straight away.',
+  sent: 'Message sent. I’ll get back to you soon.',
 };

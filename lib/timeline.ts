@@ -1,19 +1,12 @@
-import { shots } from './content';
-
 /**
  * The story runs from 0 to 22. At a few points it pauses while something else
- * plays: the photo wall, the award, and any real screenshots that were added.
+ * plays: the photo wall and the award.
  * Those pauses are "holds". real() turns story time into scroll time.
  */
-export type HoldKey = 'queue' | 'os' | 'moments' | 'momentsShot' | 'website' | 'award';
+export type HoldKey = 'moments' | 'award';
 
-const SHOT = 1.1;
 const list: { key: HoldKey; at: number; len: number }[] = [
-  { key: 'queue', at: 8.62, len: shots.queue ? SHOT : 0 },
-  { key: 'os', at: 10.58, len: shots.os ? SHOT : 0 },
   { key: 'moments', at: 10.6, len: 2.15 },
-  { key: 'momentsShot', at: 10.601, len: shots.moments ? SHOT : 0 },
-  { key: 'website', at: 12.95, len: shots.website ? SHOT : 0 },
   { key: 'award', at: 20.1, len: 1.5 },
 ];
 

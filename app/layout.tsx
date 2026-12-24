@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: site.title, description: site.descrip
 export const viewport: Viewport = { themeColor: '#070707', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" className="plain" suppressHydrationWarning><body><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.remove('plain')" }} />{children}</body></html>;
 }

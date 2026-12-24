@@ -1,44 +1,5 @@
-// Drawings on the slab's inner layers and inside the project scenes. All SVG, all original.
-const BONE = '#f1ece2', HOT = '#ff5a2c', INK = '#161617';
-
-function random(seed: number) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
-
-function Data({ W, H }: { W: number; H: number }) {
-  const r = random(77), m = 30, rows = Math.max(8, Math.round((H - 2 * m) / 62)), rh = (H - 2 * m) / rows;
-  const cols = W < 800 ? [0.16, 0.3, 0.2, 0.34] : [0.08, 0.2, 0.14, 0.1, 0.22, 0.12, 0.14];
-  return <>{Array.from({ length: rows }, (_, i) => { let x = m; const hot = i === Math.floor(rows / 3); return cols.map((c, j) => { const w = c * (W - 2 * m), at = x; x += w; return <rect key={`${i}-${j}`} x={Math.round(at)} y={Math.round(m + i * rh)} width={Math.round(w - 7)} height={Math.round(rh - 7)} rx="7" fill={hot ? HOT : BONE} opacity={hot ? 1 : [0.14, 0.22, 0.34, 0.5, 0.8][Math.floor(r() * 5)]} />; }); })}</>;
-}
-
-function Api({ W, H }: { W: number; H: number }) {
-  const n = 13, m = 30, wide = W > H, L = wide ? W : H, S = wide ? H : W;
-  const pt = (x: number, y: number) => (wide ? [Math.round(x), Math.round(y)] : [Math.round(y), Math.round(x)]);
-  const [w, h] = wide ? [70, 190] : [170, 64];
-  return <>
-    {Array.from({ length: n }, (_, i) => {
-      const a = m + (i * (S - 2 * m)) / (n - 1), b = S / 2 + (i - (n - 1) / 2) * (wide ? 9 : 7), c = m + (((i * 5) % n) * (S - 2 * m)) / (n - 1), hot = i === 3 || i === 8;
-      const P = [pt(0, a), pt(L * 0.25, a), pt(L * 0.3, b), pt(L * 0.5, b), pt(L * 0.75, c), pt(L, c)].map((q) => q.join(' '));
-      const e = [pt(21, a), pt(L - 21, c)];
-      return <g key={i}><path d={`M${P[0]}C${P[1]} ${P[2]} ${P[3]}S${P[4]} ${P[5]}`} fill="none" stroke={hot ? HOT : BONE} strokeWidth={hot ? 7 : 3} opacity={hot ? 1 : 0.75} />{e.map((q, j) => <circle key={j} cx={q[0]} cy={q[1]} r={hot ? 10 : 7} fill={hot ? HOT : BONE} />)}</g>;
-    })}
-    <rect x={W / 2 - w / 2} y={H / 2 - h / 2} width={w} height={h} rx="16" fill={INK} stroke={BONE} strokeWidth="5" />
-  </>;
-}
-
-function Logic({ W }: { W: number }) {
-  const tall = W < 800;
-  const N = tall ? [[195, 70], [195, 220], [85, 375], [305, 375], [85, 560], [305, 505], [305, 640], [195, 775]] : [[120, 450], [360, 450], [620, 220], [620, 680], [900, 220], [840, 680], [1080, 680], [1320, 450]];
-  const [w, h] = tall ? [104, 62] : [150, 90];
-  const E: [number, number, boolean][] = [[0, 1, true], [1, 2, false], [1, 3, true], [2, 4, false], [3, 5, true], [5, 6, true], [4, 7, false], [6, 7, true]];
-  return <>
-    {E.map(([i, j, hot]) => { const [a, b] = N[i], [c, d] = N[j], x = (a + c) / 2, y = (b + d) / 2; return <path key={`${i}${j}`} d={tall ? `M${a} ${b}C${a} ${y} ${c} ${y} ${c} ${d}` : `M${a} ${b}C${x} ${b} ${x} ${d} ${c} ${d}`} fill="none" stroke={hot ? HOT : BONE} strokeWidth={hot ? 9 : 4} />; })}
-    {N.map(([x, y], i) => (i === 1 ? <path key={i} d={`M${x} ${y - 56}L${x + 72} ${y}L${x} ${y + 56}L${x - 72} ${y}Z`} fill={BONE} /> : <rect key={i} x={x - w / 2} y={y - h / 2} width={w} height={h} rx="14" fill={i === 6 ? HOT : i % 3 ? BONE : INK} stroke={BONE} strokeWidth="4" />))}
-  </>;
-}
-
-export function LayerArt({ kind }: { kind: 'logic' | 'api' | 'data' }) {
-  const Kind = { logic: Logic, api: Api, data: Data }[kind];
-  return <>{([[390, 844, 'only-tall'], [1440, 900, 'only-wide']] as const).map(([W, H, c]) => <svg key={c} className={`art ${c}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><Kind W={W} H={H} /></svg>)}</>;
-}
+// Drawings inside the project scenes. All SVG, all original. The slab's own faces are in lib/faces.ts.
+const INK = '#161617';
 
 export function Hills() {
   return <svg viewBox="0 0 680 480" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ display: 'block' }}><rect width="680" height="480" fill="#ff4a1c" /><circle cx="452" cy="230" r="164" fill="#ffd9c6" /><path d="M0 480V300L170 130L330 320L440 230L680 430V480Z" fill={INK} /><path d="M170 130L234 206L192 238L156 208L112 246L74 226Z" fill="#fff7ec" /></svg>;
@@ -55,7 +16,6 @@ const PHOTOS: { bg: string; glow: string; people: Person[] }[] = [
   { bg: '#24262a', glow: '#4d535a', people: [{ x: 74, y: 244, s: 0.86, tone: 0 }, { x: 160, y: 232, s: 0.95, tone: 1 }] },
 ];
 const TONES = [['#8f8779', '#4a463f', '#26241f'], ['#a69c8b', '#33312d', '#5b564c'], ['#7d766a', '#57524a', '#2f2d29']];
-export const MATCH = [0, 3, 4];
 
 function Guest({ x, y, s, me, tone = 0 }: Person) {
   const [skin, hair, dress] = me ? ['#f3d9c3', '#ff4a1c', '#f1ece2'] : TONES[tone];
