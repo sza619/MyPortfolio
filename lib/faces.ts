@@ -6,15 +6,15 @@ import { path, site } from './content';
  * Red holds everything bone coloured, green everything vermilion.
  */
 export type FaceName = 'name' | 'logic' | 'api' | 'data' | 'percoyo' | 'doctrue' | 'zzeeh' | 'end';
-type Ctx = CanvasRenderingContext2D;
+export type Ctx = CanvasRenderingContext2D;
 type Box = [x: number, y: number, w: number, h: number];
-type Stretch = 'ultra-condensed' | 'semi-condensed' | 'normal' | 'semi-expanded';
+export type Stretch = 'ultra-condensed' | 'semi-condensed' | 'normal' | 'semi-expanded';
 
 const bone = (a = 1) => `rgba(255,0,0,${a})`;
 const HOT = 'rgb(0,255,0)', NONE = '#000';
 
 /** One word, stretched to fill its box exactly. */
-function word(c: Ctx, t: string, stretch: Stretch, [x, y, w, h]: Box, turn = false) {
+export function word(c: Ctx, t: string, stretch: Stretch, [x, y, w, h]: Box, turn = false) {
   c.save();
   c.translate(x, turn ? y + h : y);
   if (turn) { c.rotate(-Math.PI / 2); [w, h] = [h, w]; }
@@ -26,7 +26,7 @@ function word(c: Ctx, t: string, stretch: Stretch, [x, y, w, h]: Box, turn = fal
 }
 
 /** Small text with wrapping. Returns the next baseline. */
-function text(c: Ctx, t: string, size: number, weight: number, x: number, y: number, max: number, fill: string, lead = 1.35, align: CanvasTextAlign = 'left') {
+export function text(c: Ctx, t: string, size: number, weight: number, x: number, y: number, max: number, fill: string, lead = 1.35, align: CanvasTextAlign = 'left') {
   c.font = `${weight} ${size}px 'Instrument Sans Variable', system-ui, sans-serif`; c.fillStyle = fill; c.textAlign = align;
   let line = '';
   for (const w of t.split(' ')) {
@@ -109,12 +109,15 @@ const FACES: Record<FaceName, (c: Ctx, C: Layout) => void> = {
 
 let pad: HTMLCanvasElement | null = null;
 
-export function drawFace(name: FaceName, C: Layout, scale: number) {
+/** Runs a painter on the shared pad, in the layout's own pixels. */
+export function paint(C: Layout, scale: number, draw: (c: Ctx) => void) {
   pad ??= document.createElement('canvas');
   pad.width = Math.round(C.W * scale); pad.height = Math.round(C.H * scale);
   const c = pad.getContext('2d', { alpha: false })!;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = NONE; c.fillRect(0, 0, pad.width, pad.height);
   c.setTransform(pad.width / C.W, 0, 0, pad.height / C.H, 0, 0); c.textBaseline = 'alphabetic';
-  FACES[name](c, C);
+  draw(c);
   return pad;
 }
+
+export const drawFace = (name: FaceName, C: Layout, scale: number) => paint(C, scale, (c) => FACES[name](c, C));

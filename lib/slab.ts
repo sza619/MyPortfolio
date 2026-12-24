@@ -20,7 +20,7 @@ export const mat = {
   chain: (...ms: Mat[]) => ms.reduce(mat.mul),
 };
 
-export type PlateState = { m: Mat; front: FaceName | null; back: FaceName | null; flip: boolean; lit: number; dim: number; art: number; shade: number; above: number; reveal: number; band: number; gate: number; shift: [number, number]; paper: number };
+export type PlateState = { m: Mat; front: string | null; back: string | null; flip: boolean; lit: number; dim: number; art: number; shade: number; above: number; reveal: number; band: number; gate: number; shift: [number, number]; paper: number };
 export type Scene = {
   plates: PlateState[]; strip: number; time: number; flash: number; cover: number; sweep: number; scrim: number;
   halo: [x: number, y: number, r: number, a: number]; beam: [x: number, a: number];
@@ -50,12 +50,12 @@ vec2 mask(vec2 p,float bias){ // the name opens like a gate
  vec2 u=p/Z.xy;if(gate<=0.)return ink(u,bias);
  vec2 a=u+vec2(0.,gate),b=u-vec2(0.,gate);return a.y<Z.w?ink(a,bias):b.y>Z.w?ink(b,bias):vec2(0.);}
 void main(){vec3 N=normalize(vN),E=normalize(vec3(0.,0.,D)-vW);
- vec2 p=vP.xy+Z.xy*.5;float slant=p.x+p.y*.2126;vec3 c;
+ vec2 p=vP.xy+Z.xy*.5;if(back>.5)p.x=Z.x-p.x;float slant=p.x+p.y*.2126;vec3 c;
  float face=step(.5,abs(vF)),fr=max(1.-max(dot(N,E),0.),0.);
  vec3 key=normalize(vec3(-.45,-.62,.64));float kd=max(dot(N,key),0.);
  float sheet=smoothstep(-1.5,1.5,paper-slant);
  if(face>.5){
-  vec2 q=p;if(back>.5)q.x=Z.x-q.x;if(flip>.5)q=Z.xy-q;q-=shift;
+  vec2 q=p;if(flip>.5)q=Z.xy-q;q-=shift;
   vec2 m=vec2(0.),g=vec2(0.);
   if(has>.5&&q.x>0.&&q.y>0.&&q.x<Z.x&&q.y<Z.y){m=mask(q,-.6);float e=1.6*Z.z;
    g=vec2(mask(q+vec2(e,0.),1.).x-mask(q-vec2(e,0.),1.).x,mask(q+vec2(0.,e),1.).x-mask(q-vec2(0.,e),1.).x);}
@@ -107,16 +107,20 @@ void main(){vec2 u=vec2(gl_FragCoord.x,px.y-gl_FragCoord.y);
 
 type Prog = { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null };
 
+/** What can be written on a slab, and how to paint it. */
+export type Faces = { names: string[]; draw: (name: string, C: Layout, scale: number) => HTMLCanvasElement };
+const SITE: Faces = { names: ['name', 'logic', 'api', 'data', 'percoyo', 'doctrue', 'zzeeh', 'end'], draw: (n, C, k) => drawFace(n as FaceName, C, k) };
+
 export class Slab {
   private gl: WebGL2RenderingContext; private plate!: Prog; private room!: Prog;
   private mesh: { vao: WebGLVertexArrayObject; n: number } | null = null; private tri!: WebGLVertexArrayObject; private bufs: WebGLBuffer[] = [];
-  private tex = new Map<FaceName, WebGLTexture>(); private todo: FaceName[] = [];
+  private tex = new Map<string, WebGLTexture>(); private todo: string[] = [];
   private C!: Layout; private view = { x: 0, y: 0, s: 1, w: 1, h: 1, dpr: 1 }; private texScale = 1; private quality = 1;
   lost = false;
 
-  static create(canvas: HTMLCanvasElement) { try { return new Slab(canvas); } catch (e) { console.warn('Showing the still page:', e); return null; } }
+  static create(canvas: HTMLCanvasElement, faces?: Faces) { try { return new Slab(canvas, faces); } catch (e) { console.warn('Showing the still page:', e); return null; } }
 
-  constructor(private canvas: HTMLCanvasElement) {
+  constructor(private canvas: HTMLCanvasElement, private faces: Faces = SITE) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 is not available');
     this.gl = gl;
@@ -152,17 +156,17 @@ export class Slab {
     this.C = C; this.view.s = s; this.build();
     this.tex.forEach((t) => this.gl.deleteTexture(t)); this.tex.clear();
     this.texScale = Math.min(Math.max(1, s * (devicePixelRatio || 1)), C.portrait ? 2.8 : 1.8, this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) / Math.max(C.W, C.H));
-    this.todo = ['name', 'logic', 'api', 'data', 'percoyo', 'doctrue', 'zzeeh', 'end'];
+    this.todo = [...this.faces.names];
   }
 
   /** Paint one waiting face. Called between frames so no single frame pays for them all. */
   prepare() { const f = this.todo.shift(); if (f) this.face(f); return this.todo.length > 0; }
 
-  private face(name: FaceName) {
+  private face(name: string) {
     const has = this.tex.get(name); if (has) return has;
     const gl = this.gl, t = gl.createTexture()!, art = name === 'logic' || name === 'api' || name === 'data';
     gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, drawFace(name, this.C, art ? Math.min(this.texScale, 1.7) : this.texScale));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, this.faces.draw(name, this.C, art ? Math.min(this.texScale, 1.7) : this.texScale));
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     this.tex.set(name, t); this.todo = this.todo.filter((n) => n !== name); return t;

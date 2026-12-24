@@ -24,6 +24,7 @@ npm run dev
 | The motion itself | `lib/engine.ts` |
 | The slab's material and light | `lib/slab.ts` |
 | What is drawn on the slab | `lib/faces.ts` |
+| The thank you scene | `lib/thanks.ts` |
 | Drawings in the projects | `components/Art.tsx` |
 
 ## Contact form
