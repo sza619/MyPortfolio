@@ -36,7 +36,7 @@ void main(){vec4 w=M*vec4(p,1.);vP=p;vF=f;vN=mat3(M)*n;vW=w.xyz;float q=(D-w.z)/
 gl_Position=vec4(V.x*q+S.x*w.x,V.y*q-S.y*w.y,A*q+B,q);}`;
 
 const PLATE_FS = `#version 300 es
-precision highp float;in vec3 vP;in vec3 vN;in vec3 vW;in float vF;out vec4 o;
+precision highp float;precision highp sampler2D;in vec3 vP;in vec3 vN;in vec3 vW;in float vF;out vec4 o;
 uniform sampler2D T;uniform vec4 Z;uniform float D;uniform float R,has,flip,lit,dim,art,shade,above,reveal,band,gate,paper,strip,flash,back;uniform vec2 shift;
 ${HOT}${TAIL}
 float rect(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
@@ -63,14 +63,14 @@ void main(){vec3 N=normalize(vN),E=normalize(vec3(0.,0.,D)-vW);
   vec3 n=normalize(N+vec3(grain*.012,0.,0.));vec3 r=reflect(-E,n);
   // graphite: dark, faintly brushed, with a soft window of light on it
   float soft=(slant-band)/(Z.x*.17);float win=exp(-soft*soft);
-  c=vec3(.0052,.0052,.0056)*(1.+grain*.3)+vec3(.0165,.0160,.0160)*kd*kd*smoothstep(1.25,-.1,p.y/Z.y);
+  c=vec3(.0052,.0052,.0056)*(1.+grain*.3)+vec3(.0165,.0160,.0160)*kd*kd*(1.-smoothstep(-.1,1.25,p.y/Z.y));
   c+=env(r)*(.012+.42*pow(fr,4.));c+=vec3(1.,.95,.88)*.034*win*(1.+grain*.45);
   // light creeping in from the glowing edge
   float ed=-rect(vP.xy,Z.xy*.5,R);c+=HOT*lit*(.34*exp(-ed/20.)+.10*exp(-ed/80.)+.13*smoothstep(.15,1.25,(p.x/Z.x)*.5+p.y/Z.y*.75));
   // cut lettering, then lit lettering
   float on=smoothstep(-1.,1.,reveal-slant);float rim=clamp(dot(-g,vec2(-.55,-.83)),-1.,1.);
   vec3 cut=c*mix(1.,.45,m.x)+vec3(1.,.95,.88)*.075*max(-rim,0.)+HOT*.02*max(rim,0.);
-  float hl=exp(-pow((slant-band*1.0)/(Z.x*.13),2.));
+  float hx=(slant-band)/(Z.x*.13),hl=exp(-hx*hx);
   vec3 bone=vec3(.80,.765,.685)*(.74+.30*kd)+vec3(.22,.21,.19)*hl;bone*=1.+rim*.55;
   vec3 lt=mix(c,bone,m.x*art);lt+=HOT*m.y*(1.25*art)+vec3(.35,.05,.0)*m.y*art*.2;
   c=mix(mix(c,cut,step(.001,m.x)),lt,on);if(m.y>0.)c=mix(c,lt,on);
@@ -78,7 +78,7 @@ void main(){vec3 N=normalize(vN),E=normalize(vec3(0.,0.,D)-vW);
   float bd=reveal-slant;float near=step(-Z.x*2.,reveal)*step(reveal,Z.x+Z.y*.26);
   c+=near*(HOT*(bd>0.?.85*exp(-bd/70.):.5*exp(bd/16.))+vec3(1.,.9,.82)*2.2*exp(-abs(bd)/1.6));
   // shadow of the plate above
-  if(above>0.){float d=rect(vP.xy-vec2(.22,.34)*above,Z.xy*.5,R);float b=8.+above*.42;c*=1.-.80*smoothstep(b,-b,d)*smoothstep(900.,60.,above);}
+  if(above>0.){float d=rect(vP.xy-vec2(.22,.34)*above,Z.xy*.5,R);float b=8.+above*.42;c*=1.-.80*(1.-smoothstep(-b,b,d))*(1.-smoothstep(60.,900.,above));}
   vec3 pg=vec3(.86,.825,.755)*(.60+.52*kd)*(1.02-.10*p.y/Z.y)+vec3(.05)*win;c=mix(c,pg,sheet);
   float pd=paper-slant;float pn=step(0.,paper+Z.x)*step(paper,Z.x+Z.y*.26);c+=pn*(HOT*(pd>0.?.0:.7*exp(pd/60.))+vec3(1.,.8,.7)*1.6*exp(-abs(pd)/2.));
  }else{
@@ -97,7 +97,7 @@ const ROOM_FS = `#version 300 es
 precision highp float;out vec4 o;uniform vec2 px;uniform vec4 halo;uniform vec2 beam;uniform float cover,sweep,over,scrim,tall;uniform vec4 box;
 ${HOT}${TAIL}
 void main(){vec2 u=vec2(gl_FragCoord.x,px.y-gl_FragCoord.y);
- if(over>.5){vec2 d=(u-box.xy)/box.z;float a=tall>.5?smoothstep(box.w-430.,box.w-190.,d.y)*.985:.97*smoothstep(1000.,330.,length((d-vec2(50.,box.w+230.))*vec2(.8,1.)));o=vec4(vec3(.027),a*scrim);return;}
+ if(over>.5){vec2 d=(u-box.xy)/box.z;float a=tall>.5?smoothstep(box.w-430.,box.w-190.,d.y)*.985:.97*(1.-smoothstep(330.,1000.,length((d-vec2(50.,box.w+230.))*vec2(.8,1.))));o=vec4(vec3(.027),a*scrim);return;}
  float d=length((u-halo.xy)/halo.z);
  vec3 c=vec3(.0022)+HOT*halo.w*(.082*exp(-d*d*3.4)+.014*exp(-d*1.6));
  float bx=abs(u.x-beam.x)/box.z;c+=HOT*beam.y*(.105*exp(-bx/70.)+.036*exp(-bx/260.));
@@ -114,7 +114,7 @@ export class Slab {
   private C!: Layout; private view = { x: 0, y: 0, s: 1, w: 1, h: 1, dpr: 1 }; private texScale = 1; private quality = 1;
   lost = false;
 
-  static create(canvas: HTMLCanvasElement) { try { return new Slab(canvas); } catch { return null; } }
+  static create(canvas: HTMLCanvasElement) { try { return new Slab(canvas); } catch (e) { console.warn('Showing the still page:', e); return null; } }
 
   constructor(private canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, powerPreference: 'high-performance' });
