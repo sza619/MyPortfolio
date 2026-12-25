@@ -28,6 +28,8 @@ npm run dev
 | Drawings in the projects | `components/Art.tsx` |
 | Search and share details | `app/layout.tsx`, `app/sitemap.ts`, `app/robots.ts` |
 | Tab icon | `app/icon.svg` (also saved as `favicon.ico`, `apple-icon.png` and `public/icon-*.png`) |
+| Installed app: name, icons, shortcuts | `app/manifest.ts`, `public/icon-full-*.png` for Android |
+| Opening without a connection | `public/sw.js`, `components/Offline.tsx` |
 | Link preview picture | `app/opengraph-image.jpg` and `app/twitter-image.jpg` |
 
 ## Contact form
