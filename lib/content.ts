@@ -50,6 +50,12 @@ export const proof = [
   { n: '500+', what: 'customers every month' },
 ];
 
+/** Smaller, underneath. */
+export const checks = [
+  { n: '1,200+', what: 'automated tests' },
+  { n: 'E2E', what: 'every role, in a real browser' },
+];
+
 export const path = {
   percoyo: { role: 'Web Developer Intern', dates: 'Mar to May 2023', line: 'Built a complete responsive website from scratch.' },
   doctrue: { role: 'Founding Engineer', dates: 'May 2023 to Aug 2024', line: 'One of the first engineers. Shipped 5 production SaaS products for clinics and hospitals.' },

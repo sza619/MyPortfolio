@@ -15,11 +15,7 @@ const list: { key: HoldKey; at: number; len: number }[] = [
   { key: 'award', at: 20.1, len: 1.5 },
 ];
 
-/** The queue gets more scrolling than the rest, so each change can be followed. It comes before every hold. */
-const SLOW = { from: 6.85, to: 8.66, by: 1.6 };
-const EXTRA = (SLOW.to - SLOW.from) * (SLOW.by - 1);
-
-let sum = EXTRA;
+let sum = 0;
 export const holds = list.map((h) => {
   const start = h.at + sum;
   sum += h.len;
@@ -31,12 +27,12 @@ export const END = STORY_END + sum;
 /** Viewport heights of scrolling for one unit of time. */
 export const PACE = 0.8;
 
-export const real = (story: number) => story + (Math.min(SLOW.to, Math.max(SLOW.from, story)) - SLOW.from) * (SLOW.by - 1) + holds.reduce((a, h) => (h.at < story ? a + h.len : a), 0);
+export const real = (story: number) => story + holds.reduce((a, h) => (h.at < story ? a + h.len : a), 0);
 export const hold = (key: HoldKey) => holds.find((h) => h.key === key)!;
 
 /** Scroll time to story time, plus how far each hold has played. */
 export function clock(p: number) {
-  let story = p - Math.min(EXTRA, Math.max(0, p - SLOW.from) * (1 - 1 / SLOW.by));
+  let story = p;
   const at = {} as Record<HoldKey, number>;
   for (const h of holds) {
     at[h.key] = Math.min(h.len, Math.max(0, p - h.start));

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { award, layers, links, path, projects, proof, quotes, site, steps } from '@/lib/content';
+import { award, checks, layers, links, path, projects, proof, quotes, site, steps } from '@/lib/content';
 import { during, when } from '@/lib/timeline';
 import { Bars, Dots, Photo } from './Art';
 import Contact from './Contact';
@@ -51,7 +51,9 @@ function Pieces() {
 
       {steps.map(([name, what], i) => <K c="step" key={name}><Hot /><Arrow i={i} /><b>{name}</b><span>{what}</span></K>)}
 
-      {proof.flatMap(({ n, what, now }) => [<K c="proof" key={n}><b className="d">{n}</b><span>{what}</span></K>, <K c="proof" key={what}>{now ? <Bars now={now} /> : <Dots />}</K>])}
+      {proof.map(({ n, what, now }) => <K c="proof" key={n}><b className="d">{n}</b><span>{what}</span>{now ? <Bars now={now} /> : null}</K>)}
+      <K c="proof"><Dots /></K>
+      {checks.map(({ n, what }) => <K c="proof check" key={n}><b className="d">{n}</b><span>{what}</span></K>)}
     </div>;
 }
 

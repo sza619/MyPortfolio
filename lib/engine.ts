@@ -326,7 +326,7 @@ export class Stage {
     // the bars shrink one after the other, then 500 customers light up behind a passing edge
     if (p > 11.8 && p < 13.75) {
       this.bars.forEach((n, j) => this.move(n, `scaleX(${mix(1, Number(n.dataset.now), inOut(seg(0.05 + j * 0.15, 0.4 + j * 0.15, b2))).toFixed(4)})`));
-      const w = C.proof[5][2], x = ((smooth(seg(0.35, 0.85, b2)) - 1) * w).toFixed(1); this.move(R.lit, `translate3d(${x}px,0,0)`); this.move(R.dots, `translate3d(${-x}px,0,0)`);
+      const w = C.proof[3][2], x = ((smooth(seg(0.35, 0.85, b2)) - 1) * w).toFixed(1); this.move(R.lit, `translate3d(${x}px,0,0)`); this.move(R.dots, `translate3d(${-x}px,0,0)`);
     }
   }
 }
