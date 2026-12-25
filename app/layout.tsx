@@ -3,6 +3,7 @@ import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/instrument-sans/index.css';
 import './globals.css';
 import Analytics from '@/components/Analytics';
+import Offline from '@/components/Offline';
 import { layers, links, projects, site } from '@/lib/content';
 
 const card = { title: site.title, description: site.description };
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   openGraph: { ...card, type: 'profile', firstName: 'Syed', lastName: 'Zain', url: '/', siteName: site.name, locale: 'en_IN' },
   twitter: { ...card, card: 'summary_large_image' },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: 'black' },
   formatDetection: { telephone: false, email: false, address: false },
 };
 export const viewport: Viewport = { themeColor: '#070707', colorScheme: 'dark', width: 'device-width', initialScale: 1 };
@@ -38,6 +40,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return <html lang="en" className="plain" suppressHydrationWarning><body>
     <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.remove('plain')" }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }} />
-    {children}<Analytics />
+    {children}<Analytics /><Offline />
   </body></html>;
 }
