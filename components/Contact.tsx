@@ -48,7 +48,7 @@ export default function Contact() {
     <form onSubmit={send} className={state} aria-busy={state === 'busy'} onFocus={warm} onInput={() => state !== 'busy' && set('idle')}>
       <label>Name<input name="name" autoComplete="name" required maxLength={100} placeholder="Your name" /></label>
       <label>Email<input name="email" type="email" autoComplete="email" required maxLength={200} placeholder="you@company.com" /></label>
-      <label>Message<textarea name="message" required maxLength={4000} placeholder="The role, the team, anything" /></label>
+      <label>Message<textarea name="message" required maxLength={4000} placeholder="The role, the project, anything" /></label>
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <button className={`btn send ${state}`} aria-disabled={state === 'busy'}><span>
         <i className="beam" />
