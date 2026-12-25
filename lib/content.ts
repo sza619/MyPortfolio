@@ -2,8 +2,10 @@
 
 export const site = {
   name: 'Syed Zain',
-  title: 'Syed Zain, Full Stack Developer',
-  description: 'Full stack developer. Lead engineer for Zzeeh OS. React, Next.js, TypeScript, Node.js and PostgreSQL.',
+  fullName: 'Syed Zainul Abidin',
+  url: 'https://syed-zain.vercel.app',
+  title: 'Syed Zain | Full Stack Developer, React, Next.js and Node.js',
+  description: 'Full stack developer and lead engineer of Zzeeh OS. I build with React, Next.js, TypeScript, Node.js and PostgreSQL. Seeking SDE-2 roles.',
   role: 'Full stack developer',
   job: 'Software Engineer, Full Stack',
   company: 'Zzeeh Productions',
@@ -25,11 +27,34 @@ export const layers = [
 ];
 
 export const projects = {
-  queue: { by: 'DocTrue', title: ['Real-time', 'patient queue'], line: 'Reorders itself around delays and no-shows. Patient throughput up about 35%.' },
+  queue: { by: 'DocTrue', title: ['Real-time', 'patient queue'], line: 'Reorders itself around delays and no-shows. Patient throughput up about 35%.', link: 'https://doctrue.in' },
   os: { by: 'Zzeeh Productions', title: ['Zzeeh OS'], line: 'One system for the whole company. 15+ modules, about 50% less manual work.' },
-  moments: { by: 'Zzeeh Productions', title: ['Moments AI'], line: 'Snap Seek finds every photo you are in, across 2,000+ uploads per event.' },
-  website: { by: 'Percoyo', title: ['Company', 'website'], line: 'Responsive, and built from scratch.' },
+  moments: { by: 'Zzeeh Productions', title: ['Moments AI'], line: 'Snap Seek finds every photo you are in, across 2,000+ uploads per event.', link: 'https://momentsai.in' },
+  build: { by: 'Zzeeh OS', title: ['How it’s', 'built'], line: 'Types, schemas and permissions are written once and shared by server and client.' },
 };
+
+/** One request through Zzeeh OS, in order. */
+export const steps = [
+  ['Next.js', 'The app people use'],
+  ['Shared types', 'One TypeScript package'],
+  ['Express', 'The API'],
+  ['Permissions', 'Checked on every route'],
+  ['PostgreSQL', 'Backed up before every schema change'],
+  ['Audit log', 'Every write recorded'],
+];
+
+/** What it adds up to. `now` is the time left compared with before. */
+export const proof = [
+  { n: '~40%', what: 'faster dashboard loads', now: 0.6 },
+  { n: '30%', what: 'faster UI development', now: 0.7 },
+  { n: '500+', what: 'customers every month' },
+];
+
+/** Smaller, underneath. */
+export const checks = [
+  { n: '1,200+', what: 'automated tests' },
+  { n: 'E2E', what: 'every role, in a real browser' },
+];
 
 export const path = {
   percoyo: { role: 'Web Developer Intern', dates: 'Mar to May 2023', line: 'Built a complete responsive website from scratch.' },

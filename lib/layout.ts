@@ -8,10 +8,10 @@ export type Rect = [x: number, y: number, w: number, h: number];
 export type Pose = [number, number, number, number, number, number, number, number, number];
 
 export type Layout = {
-  portrait: boolean; W: number; H: number; depth: number; radius: number; gap: number; fly: number; pointer: number;
+  portrait: boolean; type: number; W: number; H: number; depth: number; radius: number; gap: number; fly: number; pointer: number;
   eye: number; halo: number; pose: Pose[];
   rows: { x: number; y: number; w: number; h: number; gap: number };
-  dash: Rect[]; photos: Rect[]; wire: Rect[]; site: Rect[];
+  dash: Rect[]; photos: Rect[]; steps: Rect[]; proof: Rect[];
   button: [number, number, number]; resume: [number, number, number][]; contact: [number, number]; email: [number, number];
 };
 
@@ -22,7 +22,7 @@ export function portrait(H: number): Layout {
   const [a, b, c, d, e] = stack([0.1, 0.32, 0.28, 0.2, 0.1]);
   const ph = (room - 16) / 3, lose = 844 - H, y = -112 * k;
   return {
-    portrait: true, W, H, depth: 22, radius: 30, gap: 300 * k, fly: 0.55, pointer: 5, eye: 1500, halo: 0.72,
+    portrait: true, type: 1, W, H, depth: 22, radius: 30, gap: 300 * k, fly: 0.55, pointer: 5, eye: 1500, halo: 0.72,
     pose: [
       [0, -8, -40, 0.86, 4, -21, 0, 0, 0], [0.35, -6, -40, 0.86, 8, -26, -2, 0, 0],
       [1.45, -14, 34, 0.49, 62, 0, -25, 1.5, 1], [1.75, -14, 34, 0.49, 61, 0, -33, 1.5, 1],
@@ -43,16 +43,16 @@ export function portrait(H: number): Layout {
     rows: { x: 16, y: top, w: 358, h: (room - 45) / 6, gap: 9 },
     dash: [[16, a[0], 358, a[1]], [16, b[0], 358, b[1]], [16, c[0], 178.5, c[1]], [195.5, c[0], 178.5, c[1]], [16, d[0], 358, d[1]], [16, e[0], 358, e[1]]],
     photos: [0, 1, 2, 3, 4, 5].map((i) => [16 + (i % 2) * 183, top + Math.floor(i / 2) * (ph + 8), 175, ph] as Rect),
-    wire: ([[24, 296, 342, 28], [24, 334, 165, 116], [199, 334, 167, 116], [24, 460, 107, 76], [141.5, 460, 107, 76], [259, 460, 107, 76]] as Rect[]).map((r) => [r[0], r[1] * k, r[2], r[3] * k]),
-    site: [[24, 26, 342, 44], [24, 92, 342, 196], [0, 302, 390, 262 - lose], [24, 584 - lose, 342, 66], [24, 664 - lose, 342, 94], [24, 764 - lose, 342, 60]],
+    steps: ([[24, 0], [201, 0], [201, 1], [24, 1], [24, 2], [201, 2]]).map(([x, j]) => [x, 26 + j * ((H - 40) / 3), 165, (H - 40) / 3 - 12] as Rect),
+    proof: ([[24, 22, 342, 204], [24, 238, 342, 204], [24, 454, 342, 128], [24, 584, 342, 70], [24, 688, 165, 132], [201, 688, 165, 132]] as Rect[]).map((r) => [r[0], r[1] * k, r[2], r[3] * k]),
     button: [169, 56, 19], resume: [[20, H - 76, 1], [262, 16, 0.64], [20, H - 76, 1]], contact: [201, H - 76], email: [201, H - 76],
   };
 }
 
-/** The landscape design is always 1440 x 900, scaled to fit. */
-export function landscape(): Layout {
+/** The landscape design is always 1440 x 900, scaled to fit. On a phone held sideways the small type is drawn larger. */
+export function landscape(short: boolean): Layout {
   return {
-    portrait: false, W: 1440, H: 900, depth: 38, radius: 44, gap: 345, fly: 0.5, pointer: 7, eye: 2400, halo: 1.15,
+    portrait: false, type: short ? 1.4 : 1, W: 1440, H: 900, depth: 38, radius: 44, gap: 345, fly: 0.5, pointer: 7, eye: 2400, halo: 1.15,
     pose: [
       [0, -44, -24, 0.76, 5, -29, 0, 0, 0], [0.35, -34, -30, 0.765, 11, -33, -2, 0, 0],
       [1.45, 0, -40, 0.46, 62, 0, -32, 1.5, 1], [1.75, 0, -40, 0.46, 61, 0, -41, 1.5, 1],
@@ -73,8 +73,8 @@ export function landscape(): Layout {
     rows: { x: 620, y: 112, w: 756, h: 106, gap: 13 },
     dash: [[620, 112, 756, 62], [620, 175, 756, 232], [620, 408, 377, 202], [998, 408, 378, 202], [620, 611, 756, 140], [620, 752, 756, 62]],
     photos: [[620, 112, 246, 345], [875, 112, 246, 345], [1130, 112, 246, 345], [620, 467, 246, 345], [875, 467, 246, 345], [1130, 467, 246, 345]],
-    wire: [[90, 60, 1260, 70], [90, 170, 600, 370], [730, 170, 620, 370], [90, 580, 393, 240], [523, 580, 393, 240], [957, 580, 393, 240]],
-    site: [[70, 40, 1300, 80], [70, 150, 640, 420], [760, 130, 680, 480], [70, 660, 400, 170], [520, 660, 400, 170], [970, 660, 400, 170]],
+    steps: [[60, 60, 426, 380], [507, 60, 426, 380], [954, 60, 426, 380], [954, 460, 426, 380], [507, 460, 426, 380], [60, 460, 426, 380]],
+    proof: [[60, 48, 620, 390], [760, 48, 620, 390], [60, 470, 620, 256], [760, 500, 620, 130], [60, 746, 620, 116], [760, 746, 620, 116]],
     button: [200, 62, 21], resume: [[514, 812, 1], [1236, 28, 0.7], [400, 812, 1]], contact: [730, 812], email: [616, 812],
   };
 }
