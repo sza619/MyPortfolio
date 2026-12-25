@@ -78,7 +78,7 @@ export const award = {
 };
 
 export const contact = {
-  title: 'Got a role in mind?',
+  title: 'Got a role or project in mind?',
   line: 'I’m actively seeking SDE-2 roles in product companies. Leave a message and it reaches me straight away.',
   sent: 'Message sent. I’ll get back to you soon.',
 };
